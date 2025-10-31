@@ -1,0 +1,129 @@
+Build a full-stack web application called ProjectMart — a digital marketplace for selling software projects — using React (Vite) for frontend and Express.js + PostgreSQL for backend.
+
+⚠️ STRICT REQUIREMENT:
+🔴 Do NOT use TypeScript anywhere.
+Use only plain JavaScript (JS) for both frontend and backend.
+
+🧩 Core Features
+
+Admin Panel (secure login using JWT) to add, edit, and delete projects.
+
+Each project includes:
+
+title, description, image (Google Drive link), zip file (Google Drive direct link), tech stack (array), price, discount, category, and optional custom fields (JSON).
+
+Categories auto-create and auto-link to their category pages.
+
+Global search bar and filters (by category, tech stack, price range).
+
+Users can browse projects, open details, and purchase using Razorpay.
+
+Checkout form collects name, email, and phone, then triggers Razorpay payment popup.
+
+On payment success:
+
+Backend verifies Razorpay signature.
+
+Stores order in PostgreSQL.
+
+Generates a secure one-time download link for the project ZIP.
+
+Sends a thank-you email with the download link (via Nodemailer).
+
+⚙️ Backend (Express.js + PostgreSQL)
+
+Use Express.js with plain JavaScript, not TypeScript.
+
+Connect to PostgreSQL using pg library.
+
+Tables:
+
+projects(id, title, description, image_url, zip_url, tech_stack TEXT[], price, discount, category_id, custom_fields JSONB, created_at)
+
+categories(id, name, description, custom_fields JSONB, created_at)
+
+orders(id, user_name, email, phone, project_id, amount, razorpay_order_id, razorpay_payment_id, status, download_token, created_at)
+
+users(id, username, password_hash, role, created_at)
+
+APIs to include:
+
+POST /api/auth/login → admin login
+
+GET /api/projects → list projects
+
+POST /api/projects → add project
+
+PUT /api/projects/:id → edit project
+
+DELETE /api/projects/:id → delete project
+
+GET /api/categories and /api/categories/:id
+
+POST /api/orders/create-order → create Razorpay order
+
+POST /api/orders/verify-payment → verify Razorpay signature
+
+GET /api/download/:token → serve secure download link if token valid
+
+Use JWT for admin authentication and bcrypt for password hashing.
+
+Validate inputs with express-validator.
+
+.env for config (Razorpay keys, DB creds, JWT secret).
+
+🎨 Frontend (React + Vite + Tailwind + shadcn/ui)
+
+Use plain JavaScript only, no TypeScript or .tsx.
+
+Pages:
+
+Home, Categories, Project Detail, Checkout, Admin Dashboard, Add Project, Edit Project, Admin Login.
+
+Components: Navbar (with search), CategoryList, ProjectCard, ProjectForm (admin), RazorpayCheckout modal.
+
+Admin Dashboard should display total projects, orders, and revenue.
+
+Category pages auto-update when a new project with a new category is added.
+
+Dynamic price display (original + discounted).
+
+Fully responsive and minimal modern design using Tailwind + shadcn/ui.
+
+💳 Payment Flow (Razorpay Integration)
+
+User enters name, email, phone → backend creates order → Razorpay popup → backend verifies signature.
+
+After success → order saved → secure download token generated → frontend shows "Thank You" page with download button.
+
+Email with download link sent automatically.
+
+☁️ Storage
+
+Store project ZIPs and images in Google Drive.
+
+Convert Google Drive links to direct-download links automatically when admin pastes them.
+
+Backend masks all Drive links using /api/download/:token.
+
+🔐 Security
+
+Admin routes protected via JWT middleware.
+
+Download tokens expire in 1 hour.
+
+Razorpay signature verification before download allowed.
+
+📦 Output Requirements
+
+Generate full frontend + backend folder structure with all core routes, controllers, Razorpay integration, PostgreSQL schema, and dummy UI for admin and user sections.
+
+Include .env.example, README.md, and seed data file.
+
+Use ES Modules (import/export) syntax.
+
+Follow clean architecture: controllers, routes, models, and middleware in separate folders.
+
+Ensure NO TypeScript and NO .tsx files anywhere.
+
+Goal: A production-ready JavaScript-only full-stack project marketplace with Razorpay payments, PostgreSQL database, Google Drive storage, admin panel, and user purchase/download flow.
