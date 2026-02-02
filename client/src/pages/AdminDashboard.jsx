@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Package, ShoppingBag, DollarSign, Plus, List, FolderOpen } from "lucide-react";
+import { Package, ShoppingBag, DollarSign, Plus, List, FolderOpen, Star, Settings } from "lucide-react";
 
 export default function AdminDashboard() {
   const { data: projects = [], isLoading: projectsLoading } = useQuery({
@@ -11,7 +11,7 @@ export default function AdminDashboard() {
   });
 
   const { data: orders = [], isLoading: ordersLoading } = useQuery({
-    queryKey: ["/api/orders"],
+    queryKey: ["/api/admin/orders"],
   });
 
   const { data: categories = [] } = useQuery({
@@ -65,6 +65,18 @@ export default function AdminDashboard() {
             <Button variant="outline" className="w-full h-auto py-6" data-testid="button-manage-categories">
               <FolderOpen className="h-5 w-5 mr-2" />
               Categories
+            </Button>
+          </Link>
+          <Link href="/admin/reviews">
+            <Button variant="outline" className="w-full h-auto py-6" data-testid="button-manage-reviews">
+              <Star className="h-5 w-5 mr-2" />
+              Reviews
+            </Button>
+          </Link>
+          <Link href="/admin/settings">
+            <Button variant="outline" className="w-full h-auto py-6" data-testid="button-site-settings">
+              <Settings className="h-5 w-5 mr-2" />
+              Site Settings
             </Button>
           </Link>
         </div>

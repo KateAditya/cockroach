@@ -10,16 +10,20 @@ export default function CategoryDetail() {
   const [, params] = useRoute("/category/:id");
   const categoryId = params?.id;
 
-  const { data: category, isLoading: categoryLoading } = useQuery({
+  const { data: category, isLoading: categoryLoading, error: categoryError } = useQuery({
     queryKey: [`/api/categories/${categoryId}`],
     enabled: !!categoryId,
+    retry: 1,
+    staleTime: 60000, // Cache for 1 minute
   });
 
   const { data: allProjects = [], isLoading: projectsLoading } = useQuery({
     queryKey: ["/api/projects"],
   });
 
-  const categoryProjects = allProjects.filter(p => p.categoryId === categoryId);
+  const categoryProjects = allProjects.filter(p => 
+    p.categories?.some(cat => (cat.id || cat) === categoryId)
+  );
 
   if (categoryLoading) {
     return (
@@ -42,8 +46,13 @@ export default function CategoryDetail() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4" data-testid="text-not-found">
-            Category Not Found
+            {categoryError ? 'Error Loading Category' : 'Category Not Found'}
           </h1>
+          {categoryError && (
+            <p className="text-muted-foreground mb-4">
+              {categoryError.message || 'An error occurred while loading the category'}
+            </p>
+          )}
           <Link href="/categories">
             <Button data-testid="button-back">Back to Categories</Button>
           </Link>

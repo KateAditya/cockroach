@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { ShoppingCart, Lock } from "lucide-react";
 
-export default function AdminLogin() {
+export default function AdminLogin({ setIsAuthenticated }) {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [formData, setFormData] = useState({
@@ -17,12 +17,24 @@ export default function AdminLogin() {
     password: "",
   });
 
+  // Redirect to dashboard if already logged in
+  useEffect(() => {
+    const token = localStorage.getItem("adminToken");
+    if (token) {
+      setLocation("/admin/dashboard");
+    }
+  }, [setLocation]);
+
   const loginMutation = useMutation({
     mutationFn: async (credentials) => {
       return await apiRequest("POST", "/api/auth/login", credentials);
     },
     onSuccess: (data) => {
       localStorage.setItem("adminToken", data.token);
+      // Update authentication state in parent component
+      if (setIsAuthenticated) {
+        setIsAuthenticated(true);
+      }
       toast({
         title: "Login Successful",
         description: "Welcome back!",
@@ -44,7 +56,7 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/10 via-background to-background flex items-center justify-center py-12 px-4">
+    <div className="relative min-h-screen bg-gradient-to-br from-primary/10 via-background to-background flex items-center justify-center py-12 px-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
@@ -74,6 +86,7 @@ export default function AdminLogin() {
                   value={formData.username}
                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                   required
+                  autoComplete="username"
                   data-testid="input-username"
                 />
               </div>
@@ -87,6 +100,7 @@ export default function AdminLogin() {
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   required
+                  autoComplete="current-password"
                   data-testid="input-password"
                 />
               </div>

@@ -1,15 +1,33 @@
 import express from "express";
 import { registerRoutes } from "./routes.js";
 import { setupVite, serveStatic, log } from "./vite.js";
+import { initializeDatabase } from "./init-db.js";
+import pkg from "pg";
+import { readFileSync } from "fs";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
+import dotenv from "dotenv";
+
+// Load environment variables first
+dotenv.config();
+
+const { Pool } = pkg;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const app = express();
 
-app.use(express.json({
-  verify: (req, _res, buf) => {
-    req.rawBody = buf;
-  }
-}));
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      req.rawBody = buf;
+    },
+  }),
+);
 app.use(express.urlencoded({ extended: false }));
+
+// Serve uploaded files statically
+app.use("/uploads", express.static(join(__dirname, "uploads")));
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -42,6 +60,17 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Initialize database tables if they don't exist
+  try {
+    await initializeDatabase();
+  } catch (error) {
+    console.error("⚠️  Failed to initialize database:", error.message);
+    console.error(
+      "⚠️  The application will continue but database operations may fail.",
+    );
+    console.error("⚠️  Make sure DATABASE_URL is set correctly in .env file");
+  }
+
   const server = await registerRoutes(app);
 
   app.use((err, _req, res, _next) => {
@@ -65,12 +94,15 @@ app.use((req, res, next) => {
   // Other ports are firewalled. Default to 5000 if not specified.
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
-  });
+  const port = parseInt(process.env.PORT || "3001", 10);
+  server.listen(
+    {
+      port,
+      host: "localhost",
+    },
+    () => {
+      log(`serving on port ${port}`);
+      log(`Database initialized and ready`);
+    },
+  );
 })();

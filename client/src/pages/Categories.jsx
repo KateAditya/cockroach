@@ -12,7 +12,9 @@ export default function Categories() {
   });
 
   const getCategoryProjectCount = (categoryId) => {
-    return projects.filter(p => p.categoryId === categoryId).length;
+    return projects.filter(p => 
+      p.categories?.some(cat => (cat.id || cat) === categoryId)
+    ).length;
   };
 
   const isLoading = categoriesLoading || projectsLoading;
